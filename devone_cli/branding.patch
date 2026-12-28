@@ -1,0 +1,90 @@
+diff --git a/packages/tui/src/app.tsx b/packages/tui/src/app.tsx
+index 16b757400e..d4ac6f804e 100644
+--- a/packages/tui/src/app.tsx
++++ b/packages/tui/src/app.tsx
+@@ -685,23 +685,23 @@ function App() {
+     if (!terminalTitleEnabled()) return
+ 
+     if (route.data.type === "home") {
+-      setTerminalTitle(renderer, "OpenCode")
++      setTerminalTitle(renderer, "DevOne")
+       return
+     }
+ 
+     if (route.data.type === "session") {
+       const title = session?.title
+       if (!title || isFallbackTitle(title)) {
+-        setTerminalTitle(renderer, "OpenCode")
++        setTerminalTitle(renderer, "DevOne")
+         return
+       }
+ 
+-      setTerminalTitle(renderer, `OC | ${title.length > 40 ? title.slice(0, 37) + "…" : title}`)
++      setTerminalTitle(renderer, `DevOne | ${title.length > 40 ? title.slice(0, 37) + "…" : title}`)
+       return
+     }
+ 
+     if (route.data.type === "plugin") {
+-      setTerminalTitle(renderer, `OC | ${route.data.name}`)
++      setTerminalTitle(renderer, `DevOne | ${route.data.name}`)
+     }
+   })
+ 
+diff --git a/packages/tui/src/attention.ts b/packages/tui/src/attention.ts
+index 544668de64..5d141f45ee 100644
+--- a/packages/tui/src/attention.ts
++++ b/packages/tui/src/attention.ts
+@@ -32,7 +32,7 @@ type AttentionHost = Attention & {
+   dispose(): void
+ }
+ 
+-const DEFAULT_TITLE = "OpenCode"
++const DEFAULT_TITLE = "DevOne"
+ const TITLE_LIMIT = 80
+ const MESSAGE_LIMIT = 240
+ const BUILTIN_SOUNDS: Record<AttentionSoundName, string> = {
+diff --git a/packages/tui/src/logo.ts b/packages/tui/src/logo.ts
+index 8c570fb934..05e5965118 100644
+--- a/packages/tui/src/logo.ts
++++ b/packages/tui/src/logo.ts
+@@ -1,6 +1,6 @@
+ export const logo = {
+-  left: ["                   ", "█▀▀█ █▀▀█ █▀▀█ █▀▀▄", "█__█ █__█ █^^^ █__█", "▀▀▀▀ █▀▀▀ ▀▀▀▀ ▀~~▀"],
+-  right: ["             ▄     ", "█▀▀▀ █▀▀█ █▀▀█ █▀▀█", "█___ █__█ █__█ █^^^", "▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀"],
++  left: ["              ", "█▀▀▄ █▀▀▀ █__█", "█__█ █^^^ ▀▄▄▀", "▀▀▀  ▀▀▀▀  ▀▀ "],
++  right: ["              ", "█▀▀█ █▄_█ █▀▀▀", "█__█ █_▀█ █^^^", "▀▀▀▀ ▀  ▀ ▀▀▀▀"],
+ }
+ 
+ export const go = {
+diff --git a/packages/tui/src/mini/runtime.lifecycle.ts b/packages/tui/src/mini/runtime.lifecycle.ts
+index dcbc46ed56..1efc633cf7 100644
+--- a/packages/tui/src/mini/runtime.lifecycle.ts
++++ b/packages/tui/src/mini/runtime.lifecycle.ts
+@@ -180,8 +180,8 @@ export async function createRuntimeLifecycle(input: LifecycleInput): Promise<Lif
+   const setTitle = (title?: string) => {
+     setSession({ id: input.getSessionID?.() ?? input.sessionID, title })
+     if (input.host.platform !== "linux") return
+-    if (!title || isFallbackTitle(title)) return setTerminalTitle(renderer, "OpenCode")
+-    setTerminalTitle(renderer, `OC | ${title.length > 40 ? title.slice(0, 37) + "…" : title}`)
++    if (!title || isFallbackTitle(title)) return setTerminalTitle(renderer, "DevOne")
++    setTerminalTitle(renderer, `DevOne | ${title.length > 40 ? title.slice(0, 37) + "…" : title}`)
+   }
+   setTitle(input.sessionTitle)
+   const theme = await resolveRunTheme(renderer, tuiConfig.theme, mono)
+diff --git a/packages/tui/src/util/presentation.ts b/packages/tui/src/util/presentation.ts
+index d6416a02f1..9ee0e194a4 100644
+--- a/packages/tui/src/util/presentation.ts
++++ b/packages/tui/src/util/presentation.ts
+@@ -33,10 +33,10 @@ export function epilogue(input: { readonly session?: SessionEpilogue; readonly u
+     ...wordmark("  "),
+     "",
+     ...(input.updatedVersion
+-      ? [`  ${dim}Run ${reset}${bold}opencode${reset}${dim} to use ${reset}${bold}${input.updatedVersion}${reset}`, ""]
++      ? [`  ${dim}Run ${reset}${bold}DevOne${reset}${dim} to use ${reset}${bold}${input.updatedVersion}${reset}`, ""]
+       : []),
+     ...(input.session
+-      ? [row("Session", input.session.title), row("Continue", `opencode -s ${input.session.sessionID}`), ""]
++      ? [row("Session", input.session.title), row("Continue", `DevOne -s ${input.session.sessionID}`), ""]
+       : []),
+   ].join("\n")
+ }

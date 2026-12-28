@@ -139,3 +139,13 @@ Please check the `screenshots/` folder for UI screenshots.
 ## Author
 
 Arya Barsode
+
+## Terminal version
+
+DevOne also runs in the terminal, inside any project folder. It is built on opencode (MIT) and uses no MCP servers.
+
+1. `npm install -g @opencode/cli@2.6.7`
+2. `powershell -ExecutionPolicy Bypass -File devone_cli\install.ps1`
+3. Open a project folder and type `DevOne`.
+
+It reads `GROQ_API_KEY` from this repo's `.env`. Semantic search needs Ollama and a repo already indexed in the web app. Set `DEVONE_MODEL` to change the model.
