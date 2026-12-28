@@ -25,6 +25,7 @@ from langgraph.prebuilt import create_react_agent
 
 from vector import search as vector_search_impl, log_usage
 from repo_manager import get_local_path_for_collection
+from src.secrets_guard import is_sensitive, redact
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", "venv", "myvenv", ".venv", "dist", "build"}
 
@@ -54,12 +55,14 @@ def grep(pattern: str, collection: str, max_matches: int = 30) -> str:
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
         for fname in files:
             full_path = os.path.join(root, fname)
+            if is_sensitive(os.path.realpath(full_path)):
+                continue
             try:
                 with open(full_path, "r", encoding="utf-8", errors="ignore") as f:
                     for i, line in enumerate(f, start=1):
                         if regex.search(line):
                             rel = os.path.relpath(full_path, local_path)
-                            matches.append(f"{rel}:{i}: {line.strip()}")
+                            matches.append(f"{rel}:{i}: {redact(line.strip())}")
                             if len(matches) >= max_matches:
                                 break
             except OSError:
@@ -81,11 +84,13 @@ def read_file(path: str, collection: str, max_chars: int = 8000) -> str:
     full_path = os.path.normpath(os.path.join(local_path, path))
     if not full_path.startswith(os.path.normpath(local_path)):
         return "Invalid path."
+    if is_sensitive(os.path.realpath(full_path)):
+        return "Blocked: this file may contain secrets."
     if not os.path.isfile(full_path):
         return f"File not found: {path}"
 
     with open(full_path, "r", encoding="utf-8", errors="ignore") as f:
-        content = f.read()
+        content = redact(f.read())
     if len(content) > max_chars:
         content = content[:max_chars] + "\n... (truncated)"
     return content
@@ -112,7 +117,7 @@ def _build_tools(collection: str, embed_model: str, top_k: int) -> list:
             meta   = doc.metadata
             header = (f"[File: {meta.get('source','?')} | "
                       f"Type: {meta.get('chunk_type','?')} | Name: {meta.get('name','?')}]")
-            parts.append(f"{header}\n{doc.page_content}")
+            parts.append(f"{header}\n{redact(doc.page_content)}")
         return "\n\n---\n\n".join(parts)
 
     @tool
