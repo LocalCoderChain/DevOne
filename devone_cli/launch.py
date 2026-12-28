@@ -33,6 +33,10 @@ CONFIG = {
         {"action": "shell", "resource": "*", "effect": "ask"},
         {"action": "webfetch", "resource": "*", "effect": "deny"},
         {"action": "websearch", "resource": "*", "effect": "deny"},
+        # Secrets must not be sent to the model. The last matching rule wins.
+        {"action": "read", "resource": "*.env", "effect": "deny"},
+        {"action": "read", "resource": "*.env.*", "effect": "deny"},
+        {"action": "read", "resource": "*.env.example", "effect": "allow"},
     ],
 }
 
