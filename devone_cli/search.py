@@ -14,6 +14,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from src.secrets_guard import redact  # noqa: E402
 from vector import list_collections, search  # noqa: E402
 
 TOP_K = 6
@@ -49,7 +50,7 @@ def main(directory: str, query: str) -> str:
 
     parts = [
         f"[File: {d.metadata.get('source')} | Line: {d.metadata.get('line_start')} | "
-        f"Name: {d.metadata.get('name')}]\n{d.page_content}"
+        f"Name: {d.metadata.get('name')}]\n{redact(d.page_content)}"
         for d in docs
     ]
     note = "Indexed from the last synced commit, so check the local file before relying on it."
