@@ -1,6 +1,6 @@
 # DevOne - AI Code Assistant
 
-A retrieval-augmented generation (RAG) system for understanding, searching, and explaining source code repositories. DevOne connects directly to GitHub repos, indexes them locally, and lets you ask questions, generate documentation, find issues, and get a whole-project overview - all through a single Streamlit app.
+A retrieval-augmented generation (RAG) system for understanding, searching, and explaining source code repositories. DevOne connects directly to GitHub repos, indexes them locally, and lets you ask questions, generate documentation, find issues, and get a whole-project overview. You can use it as a Streamlit web app, or type `DevOne` in a terminal inside any project folder.
 
 ---
 
@@ -15,6 +15,7 @@ A retrieval-augmented generation (RAG) system for understanding, searching, and 
 - Documentation generation - per-function docs, per-class docs, per-file summaries, issue finding, improvement suggestions, and a whole-project overview via map-reduce summarization
 - README generator - builds a README.md from the ingested codebase
 - Quick single-file upload for fast sanity checks, kept separate from real connected repos
+- Terminal version - ask about any local project without connecting or indexing it first
 
 ---
 
@@ -45,6 +46,7 @@ code_rag_github/
   - doc_generator.py    Documentation generation (functions, classes, files, README, project overview)
 - requirements.txt
 - run.bat
+- devone_cli/           Terminal version: launcher, installer, plugin, agent prompt, branding patch
 - screenshots/          UI screenshots
 - data/                  Local storage (gitignored) - devone.db, cloned repos
 ```
@@ -111,6 +113,32 @@ streamlit run app.py
 
 ---
 
+## Terminal Version
+
+DevOne also runs in the terminal, inside any project folder. It is built on opencode (MIT) and uses no MCP servers. It searches and reads your local files directly, and asks before editing files or running commands.
+
+### Setup (Windows)
+
+1. Add `GROQ_API_KEY` to this repo's `.env`.
+2. Create the environment the launcher uses: `python -m venv myvenv`, then `myvenv\Scripts\pip install -r requirements.txt`
+3. Install opencode (needs Node.js): `npm install -g @opencode/cli@2.6.7`
+4. Add the command: `powershell -ExecutionPolicy Bypass -File devone_cli\install.ps1`
+5. Open a project folder and type `DevOne`.
+
+Semantic search also needs Ollama and a repo already indexed in the web app. Set `DEVONE_MODEL` to change the model. The DevOne logo and titles need a separate opencode build with `devone_cli/branding.patch` applied.
+
+### Screenshots
+
+Starting DevOne from a project folder:
+
+![Typing the DevOne command and the opening screen](screenshots/09_Terminal/01_Command_and_Opening_Screen.png)
+
+Asking questions:
+
+![DevOne answering a question](screenshots/09_Terminal/02_Query_and_Answers.png)
+
+---
+
 ## Design Decisions
 
 A few choices worth calling out, since they were deliberate rather than defaults:
@@ -139,13 +167,3 @@ Please check the `screenshots/` folder for UI screenshots.
 ## Author
 
 Arya Barsode
-
-## Terminal version
-
-DevOne also runs in the terminal, inside any project folder. It is built on opencode (MIT) and uses no MCP servers.
-
-1. `npm install -g @opencode/cli@2.6.7`
-2. `powershell -ExecutionPolicy Bypass -File devone_cli\install.ps1`
-3. Open a project folder and type `DevOne`.
-
-It reads `GROQ_API_KEY` from this repo's `.env`. Semantic search needs Ollama and a repo already indexed in the web app. Set `DEVONE_MODEL` to change the model.
