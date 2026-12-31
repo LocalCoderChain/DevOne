@@ -8,7 +8,7 @@ title DevOne — AI Code Assistant
 
 echo.
 echo  ============================================================
-echo   DevOne  ^|  Local AI Code Analysis ^& Documentation
+echo   DevOne  ^|  AI Code Analysis ^& Documentation
 echo  ============================================================
 echo.
 
@@ -49,13 +49,11 @@ if errorlevel 1 (
     echo.
     echo            Install from: https://ollama.com/download
     echo            Then open a NEW terminal and run:
-    echo              ollama pull llama3.2
     echo              ollama pull mxbai-embed-large
     echo.
 ) else (
     echo  [OK]    Ollama found.
     echo  [TIP]   If not done yet, open another terminal and run:
-    echo            ollama pull llama3.2
     echo            ollama pull mxbai-embed-large
 )
 

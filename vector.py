@@ -177,6 +177,8 @@ def delete_file_chunks(collection: str, filename: str) -> None:
 
 def delete_collection(collection: str) -> None:
     db = get_connection()
+    # Drop the repo record too, or reconnecting reports "up to date" with nothing indexed.
+    db.execute("DELETE FROM repos WHERE name = ?", (collection,))
     ids = [r[0] for r in db.execute(
         "SELECT id FROM chunks WHERE collection = ?", (collection,)
     ).fetchall()]

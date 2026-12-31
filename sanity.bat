@@ -64,13 +64,13 @@ if errorlevel 1 (
 )
 
 :: ── Check 5: Core imports don't blow up ────────────────────────────────────
-python -c "import streamlit, langchain, langgraph, langchain_groq, sqlite_vec" 2>nul
+python -c "import streamlit, langchain, langgraph, langchain_groq, sqlite_vec, fastapi, uvicorn, multipart" 2>nul
 if errorlevel 1 (
     echo  [FAIL]  One or more core imports failed.
     echo          Run: pip install -r requirements.txt
     set FAIL=1
 ) else (
-    echo  [OK]    Core imports ^(streamlit, langchain, langgraph, sqlite_vec^) OK.
+    echo  [OK]    Core imports ^(streamlit, fastapi, langchain, langgraph, sqlite_vec^) OK.
 )
 
 :: ── Check 6: Ollama installed ──────────────────────────────────────────────
@@ -85,15 +85,6 @@ if errorlevel 1 (
 
 :: ── Check 7: Required Ollama models are pulled ─────────────────────────────
 if not errorlevel 1 (
-    ollama list | findstr /C:"llama3.2" >nul 2>&1
-    if errorlevel 1 (
-        echo  [WARN]  Model 'llama3.2' not found locally.
-        echo          Run: ollama pull llama3.2
-        set FAIL=1
-    ) else (
-        echo  [OK]    Model 'llama3.2' is pulled.
-    )
-
     ollama list | findstr /C:"mxbai-embed-large" >nul 2>&1
     if errorlevel 1 (
         echo  [WARN]  Model 'mxbai-embed-large' not found locally.
@@ -105,14 +96,12 @@ if not errorlevel 1 (
 )
 
 :: ── Check 8: Groq API key is actually valid (live check) ──────────────────
-if not errorlevel 1 (
-    python -c "import os; from dotenv import load_dotenv; load_dotenv(); from groq import Groq; Groq(api_key=os.getenv('GROQ_API_KEY')).models.list()" 2>nul
-    if errorlevel 1 (
-        echo  [FAIL]  GROQ_API_KEY did not validate against the Groq API.
-        set FAIL=1
-    ) else (
-        echo  [OK]    GROQ_API_KEY is valid.
-    )
+python -c "import os; from dotenv import load_dotenv; load_dotenv(); from groq import Groq; Groq(api_key=os.getenv('GROQ_API_KEY')).models.list()" 2>nul
+if errorlevel 1 (
+    echo  [FAIL]  GROQ_API_KEY did not validate against the Groq API.
+    set FAIL=1
+) else (
+    echo  [OK]    GROQ_API_KEY is valid.
 )
 
 echo.

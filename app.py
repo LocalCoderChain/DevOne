@@ -1,5 +1,5 @@
 """
-app.py  —  Local AI Code Analysis & Documentation Assistant
+app.py  —  AI Code Analysis & Documentation Assistant
 ============================================================
 Same core patterns from eng_rag project:
   - @st.cache_resource for LLM + retriever (prevents slow reruns)
@@ -33,11 +33,15 @@ from vector import (
 from src.doc_generator import CodeDocGenerator, build_codebase_summary, generate_project_overview
 from repo_manager import ingest_repo, list_repos, check_remote_status
 from agent_tools import answer_with_tools
+from src.secrets_guard import safe_error
 
 load_dotenv()
 
 QUICK_TEST_COLLECTION = "quick-test"
 LONG_SESSION_TOKEN_WARNING = 50_000
+DEFAULT_MODEL = "openai/gpt-oss-120b"
+# Speech and safety-filter models on Groq that cannot chat.
+NOT_CHAT = ("whisper", "orpheus", "guard")
 
 
 def get_available_models() -> list[str]:
@@ -46,7 +50,8 @@ def get_available_models() -> list[str]:
     try:
         client = Groq(api_key=os.getenv("GROQ_API_KEY"))
         models = client.models.list()
-        return sorted(m.id for m in models.data if getattr(m, "active", True))
+        return sorted(m.id for m in models.data if getattr(m, "active", True)
+                      and not any(word in m.id for word in NOT_CHAT))
     except Exception:
         return []
 
@@ -105,7 +110,7 @@ st.markdown("""
 for key, default in {
     "messages":     [],
     "collection":   QUICK_TEST_COLLECTION,
-    "model":        "llama-3.3-70b-versatile",
+    "model":        DEFAULT_MODEL,
     "embed_model":  "mxbai-embed-large",
     "top_k":        6,
     "show_sources": True,
@@ -147,8 +152,10 @@ with st.sidebar:
     available_models = get_available_models()
     if not available_models:
         st.warning("No Groq models found — check `GROQ_API_KEY` in your .env file.")
-        available_models = ["llama-3.3-70b-versatile"]
+        available_models = [DEFAULT_MODEL]
 
+    if st.session_state.model not in available_models and DEFAULT_MODEL in available_models:
+        st.session_state.model = DEFAULT_MODEL
     model_index = (available_models.index(st.session_state.model)
                    if st.session_state.model in available_models else 0)
     new_model = st.selectbox("LLM (via Groq)", available_models, index=model_index)
@@ -209,7 +216,7 @@ with st.sidebar:
                     )
             except Exception as e:
                 progress.empty()
-                st.error(f"Failed to connect repo: {e}")
+                st.error(f"Failed to connect repo: {safe_error(e)}")
 
     st.divider()
 
@@ -232,8 +239,13 @@ with st.sidebar:
         ):
             token = os.getenv("GITHUB_PAT")
             repo_info = next(r for r in tracked_repos if r["name"] == st.session_state.collection)
-            status = check_remote_status(repo_info["url"], token)
-            if status["status"] == "up_to_date":
+            try:
+                status = check_remote_status(repo_info["url"], token)
+            except Exception as e:
+                status = {"status": "error", "message": safe_error(e)}
+            if status["status"] == "error":
+                st.error(f"Could not check for updates: {status['message']}")
+            elif status["status"] == "up_to_date":
                 st.info("Up to date.")
             elif status["status"] == "behind":
                 st.warning("New commits available — reconnect above to sync.")
@@ -388,7 +400,7 @@ with tab_chat:
                     response = (
                         f"**Error:** `{st.session_state.model}` doesn't support tool calling, "
                         "which this agentic chat mode requires.\n\n"
-                        "Switch to **llama-3.3-70b-versatile** (or another tool-calling-capable "
+                        f"Switch to **{DEFAULT_MODEL}** (or another tool-calling-capable "
                         "model) in the sidebar and try again."
                     )
                 elif "tool_use_failed" in str(e).lower():
@@ -407,7 +419,7 @@ with tab_chat:
                     )
                 else:
                     response = (
-                        f"**Error:** `{e}`\n\n"
+                        f"**Error:** `{safe_error(e)}`\n\n"
                         "**Checklist:**\n"
                         "- Is `GROQ_API_KEY` set correctly in your `.env`?\n"
                         f"- Is `{st.session_state.model}` a currently available Groq model?\n"
