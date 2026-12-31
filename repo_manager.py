@@ -21,6 +21,10 @@ from vector import ingest_code_file, delete_file_chunks, get_connection
 BASE_DIR  = os.path.dirname(os.path.abspath(__file__))
 REPOS_DIR = os.path.join(BASE_DIR, "data", "repos")
 
+# A bad or expired token must fail with an error, not wait on a sign-in prompt.
+os.environ["GIT_TERMINAL_PROMPT"] = "0"
+os.environ["GCM_INTERACTIVE"] = "never"
+
 SKIP_DIRS = {".git", "node_modules", "__pycache__", "venv", "myvenv", ".venv", "dist", "build"}
 
 
@@ -78,11 +82,16 @@ def clone_or_pull(url: str, token: str) -> str:
     else:
         # Full clone (not shallow) — incremental sync needs old commits to
         # still be reachable locally so `git diff <old_sha> <new_sha>` works.
-        subprocess.run(["git", "clone", authed_url, local_path],
-                       check=True, capture_output=True, text=True)
-        # Strip the token back out of the stored remote immediately after cloning
-        subprocess.run(["git", "remote", "set-url", "origin", _clean_url(owner, repo)],
-                       cwd=local_path, check=True, capture_output=True, text=True)
+        # core.longpaths: Windows otherwise fails on paths over 260 characters.
+        try:
+            subprocess.run(["git", "clone", "-c", "core.longpaths=true", authed_url, local_path],
+                           check=True, capture_output=True, text=True)
+        finally:
+            # Strip the token back out of the stored remote, even if the clone
+            # failed partway (a failed checkout still leaves .git/config behind).
+            if os.path.isdir(os.path.join(local_path, ".git")):
+                subprocess.run(["git", "remote", "set-url", "origin", _clean_url(owner, repo)],
+                               cwd=local_path, check=True, capture_output=True, text=True)
 
     return local_path
 

@@ -22,3 +22,9 @@ def is_sensitive(path: str) -> bool:
 
 def redact(text: str) -> str:
     return SECRET.sub("[REDACTED]", text)
+
+
+def safe_error(e: Exception) -> str:
+    """git errors contain the whole command, including the token in the URL."""
+    text = (getattr(e, "stderr", None) or str(e)).strip()
+    return redact(re.sub(r"(https?://)[^/@\s]+@", r"\1", text))

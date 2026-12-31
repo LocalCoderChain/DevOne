@@ -94,6 +94,29 @@ streamlit run app.py
 
 ---
 
+## React Web App
+
+A React (TypeScript + Vite) interface with the same features, backed by a small FastAPI server in `api.py`. The Streamlit app still works.
+
+On Windows, double-click `run_web.bat`. It needs Node.js as well as Python, and opens http://127.0.0.1:8000.
+
+By hand:
+
+```bash
+pip install -r requirements.txt
+cd frontend
+npm install
+npm run build
+cd ..
+python api.py
+```
+
+While editing the frontend, keep `python api.py` running and start `npm run dev` inside `frontend/`, then open http://localhost:5173.
+
+The API listens on `127.0.0.1` only and rejects requests from other websites, since it can clone with your token and delete projects. It has no login, so do not expose it on a network.
+
+---
+
 ## How It Works
 
 ### Ingestion
